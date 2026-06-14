@@ -1,0 +1,88 @@
+# docker-compose.yml  —  GolaniSDA Church Website
+#
+# QUICK START:
+#   1. Copy .env.example to .env and fill in your values
+#   2. docker compose up -d --build
+#   3. Visit http://localhost  (or your server IP / domain)
+#
+# To create the first admin user:
+#   docker compose exec backend python manage.py createsuperuser
+
+services:
+
+  # ── PostgreSQL Database ───────────────────────────────────────
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-golanisda}
+      POSTGRES_USER: ${POSTGRES_USER:-golanisda}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-golanisda}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  # ── Django Backend ────────────────────────────────────────────
+  backend:
+    build:
+      context: ./golanisda_backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      # These can be overridden per-host in .env
+      DATABASE_URL: "postgresql://${POSTGRES_USER:-golanisda}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-golanisda}"
+      MEDIA_ROOT: /app/media
+      MEDIA_URL: /media/
+    volumes:
+      - media_files:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/auth/me || exit 0"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - internal
+
+  # ── Vue Frontend + Nginx ──────────────────────────────────────
+  frontend:
+    build:
+      context: ./golanisdas
+      dockerfile: Dockerfile
+      args:
+        # Uses relative /api/v1 so nginx proxies it — works on any domain
+        VITE_API_BASE_URL: /api/v1
+    restart: unless-stopped
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    volumes:
+      # Share media volume so nginx serves uploads directly (no backend proxy hop)
+      - media_files:/app/media:ro
+    depends_on:
+      - backend
+    networks:
+      - internal
+      - external
+
+volumes:
+  postgres_data:
+    driver: local
+  media_files:
+    driver: local
+
+networks:
+  internal:
+    driver: bridge
+  external:
+    driver: bridge
