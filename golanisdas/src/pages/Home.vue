@@ -366,8 +366,14 @@ const defaultGiving = [
 async function loadEvents() {
   eventsLoading.value = true
   try {
-    const res = await eventService.getUpcoming({ page_size: 3 })
-    const list = res.results ?? res
+    // Try getAll first so ALL admin-uploaded events appear, fallback to upcoming
+    let res = null
+    try {
+      res = await eventService.getAll({ page_size: 3, ordering: 'start_date' })
+    } catch {
+      try { res = await eventService.getUpcoming({ page_size: 3 }) } catch { /* ignore */ }
+    }
+    const list = res ? (res.results ?? res) : []
     upcomingEvents.value = Array.isArray(list) ? list.slice(0, 3) : []
   } catch (e) {
     console.warn('Events fetch failed:', e?.detail || e)

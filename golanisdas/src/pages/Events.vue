@@ -579,24 +579,40 @@ async function fetchEvents() {
   loading.value = true
   error.value   = null
   try {
-    const params = { page: currentPage.value }
+    const params = { page: currentPage.value, page_size: 24 }
     if (search.value) params.search = search.value
 
-    let eventsRes
-    try {
-      eventsRes = await eventService.getUpcoming(params)
-    } catch {
-      eventsRes = await eventService.getAll({ ...params, ordering: 'start_date' })
+    // Try endpoints in priority order — getAll first so ALL admin uploads show,
+    // then special endpoints as fallback.
+    let eventsRes = null
+    const endpoints = [
+      () => eventService.getAll({ ...params, ordering: 'start_date' }),
+      () => eventService.getAllEvents({ ...params, ordering: 'start_date' }),
+      () => eventService.getUpcoming(params),
+    ]
+    for (const fn of endpoints) {
+      try {
+        eventsRes = await fn()
+        // Accept if we got any kind of response with data
+        if (eventsRes !== undefined && eventsRes !== null) break
+      } catch { /* try next */ }
     }
+
+    if (!eventsRes) throw new Error('Could not reach the events API. Check your server connection.')
 
     let catsRes = []
     try { catsRes = await eventService.getCategories() } catch { /* non-fatal */ }
 
-    apiEvents.value     = eventsRes.results ?? eventsRes
-    totalPages.value    = eventsRes.count ? Math.ceil(eventsRes.count / 12) : 1
+    // Handle both paginated { results, count } and plain array responses
+    const raw = eventsRes.results ?? eventsRes
+    apiEvents.value     = Array.isArray(raw) ? raw : []
+    totalPages.value    = eventsRes.count
+      ? Math.ceil(eventsRes.count / (params.page_size || 12))
+      : 1
     apiCategories.value = Array.isArray(catsRes) ? catsRes : (catsRes.results ?? [])
   } catch (err) {
     error.value = err?.message || 'Could not load events'
+    apiEvents.value = []
   } finally {
     loading.value = false
   }

@@ -438,3 +438,107 @@
   body { font-size: 12pt; }
   a    { text-decoration: none; }
 }
+
+/* ===================================================
+   GOLANI — NAVBAR HEIGHT CONSTANT
+   The fixed navbar is always 64px tall. All page heroes
+   must add padding-top: 64px to compensate.
+   =================================================== */
+:root {
+  --navbar-h: 64px;
+}
+
+/* Ensure page heroes account for fixed navbar */
+.page-hero {
+  padding-top: calc(var(--navbar-h) + 4rem) !important;
+}
+
+/* ===================================================
+   GLOBAL RESPONSIVE FIXES
+   =================================================== */
+
+/* Prevent horizontal overflow on all screens */
+*, *::before, *::after { box-sizing: border-box; }
+body { overflow-x: hidden; max-width: 100vw; }
+img  { max-width: 100%; height: auto; }
+
+/* Stack grid columns on small mobile */
+@media (max-width: 480px) {
+  .grid { grid-template-columns: 1fr !important; }
+  .container-custom { padding-left: 0.875rem; padding-right: 0.875rem; }
+  .section { padding-top: 2.5rem; padding-bottom: 2.5rem; }
+  h1, .text-5xl { font-size: clamp(1.8rem, 7vw, 2.5rem) !important; }
+  h2, .text-4xl { font-size: clamp(1.5rem, 5.5vw, 2rem) !important; }
+}
+
+/* Tablet-specific adjustments */
+@media (min-width: 481px) and (max-width: 768px) {
+  .container-custom { padding-left: 1.25rem; padding-right: 1.25rem; }
+  h1  { font-size: clamp(2rem, 6vw, 3rem) !important; }
+}
+
+/* ===================================================
+   EVENTS PAGE — ensure grid is centered and even
+   =================================================== */
+.events-main .container-custom { max-width: 1280px; margin-left: auto; margin-right: auto; }
+
+@media (max-width: 768px) {
+  .events-hero { padding-top: calc(var(--navbar-h) + 2.5rem) !important; padding-bottom: 2.5rem; }
+  .events-hero__stats { flex-direction: column; gap: 0; }
+  .hero-stat-divider { width: 80px; height: 1px; }
+  .featured-poster { min-height: 220px; padding: 20px 16px 16px; }
+  .events-toolbar  { flex-direction: column; align-items: stretch; }
+  .toolbar-right   { flex-wrap: wrap; justify-content: space-between; }
+  .search-wrap     { max-width: 100%; }
+}
+
+/* ===================================================
+   ANNOUNCEMENTS — mobile card fix
+   =================================================== */
+@media (max-width: 640px) {
+  .ann-grid { grid-template-columns: 1fr !important; }
+  .ann-card { width: 100%; }
+}
+
+/* ===================================================
+   LEADERSHIP — center pastors on single card
+   =================================================== */
+@media (max-width: 640px) {
+  .grid-cols-1.sm\:grid-cols-2.lg\:grid-cols-3.gap-6.max-w-3xl {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* ===================================================
+   HERO SECTIONS — mobile padding
+   =================================================== */
+@media (max-width: 640px) {
+  .page-hero { padding-top: calc(var(--navbar-h) + 2.5rem) !important; padding-bottom: 2rem !important; }
+  .page-hero h1 { font-size: 1.9rem !important; }
+}
+
+/* ===================================================
+   CARDS — ensure full width on mobile
+   =================================================== */
+@media (max-width: 640px) {
+  .card { border-radius: 14px; }
+  .event-card { border-radius: 16px; }
+}
+
+/* ===================================================
+   FORMS — full width on mobile
+   =================================================== */
+@media (max-width: 640px) {
+  .input, .textarea, .select {
+    font-size: 16px !important; /* prevent iOS zoom */
+  }
+}
+
+/* ===================================================
+   SMOOTH scroll & focus ring
+   =================================================== */
+html { scroll-behavior: smooth; }
+:focus-visible {
+  outline: 2px solid #f4d03f;
+  outline-offset: 2px;
+}

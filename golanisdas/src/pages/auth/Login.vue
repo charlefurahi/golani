@@ -169,10 +169,10 @@ async function handleGoogleLogin() {
   googleLoading.value = true
   error.value = ''
   try {
-    // Redirect to backend Google OAuth endpoint
-    const API = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v1').replace(/\/api.*$/, '')
-    const redirectUrl = encodeURIComponent(window.location.origin + '/auth/google/callback')
-    window.location.href = `${API}/auth/google/?redirect_uri=${redirectUrl}`
+    // Redirect to Django social-auth Google endpoint.
+    // In dev, Vite proxies /social-auth → Django (see vite.config.js).
+    // In production, this hits the backend directly via Nginx.
+    window.location.href = '/social-auth/login/google-oauth2/'
   } catch {
     googleLoading.value = false
     error.value = 'Google sign-in is not available right now. Please use email and password.'

@@ -60,11 +60,11 @@
                 <div class="ann-card__accent ann-card__accent--pinned"></div>
                 <div class="ann-card__body">
                   <div class="ann-card__meta">
+                    <!-- Pinned badge -->
+                    <span class="ann-card__pinned-badge">📌 Pinned</span>
+                    <!-- Date -->
                     <span v-if="ann.announcement_date || ann.created_at" class="ann-card__date">
                       {{ formatDate(ann.announcement_date || ann.created_at) }}
-                    </span>
-                    <span class="ann-card__badge" :class="priorityClass(ann.priority)">
-                      {{ priorityLabel(ann.priority) }}
                     </span>
                   </div>
                   <h3 class="ann-card__title">{{ ann.title }}</h3>
@@ -80,7 +80,7 @@
             </div>
           </div>
 
-          <!-- All Announcements -->
+          <!-- All Announcements (not pinned) -->
           <div v-if="unpinned.length" class="ann-section-group">
             <div v-if="pinned.length" class="ann-section-label">
               <span>All Announcements</span>
@@ -91,18 +91,16 @@
                 v-for="ann in unpinned"
                 :key="ann.id"
                 class="ann-card"
-                :class="[`ann-card--${ann.priority || 'normal'}`, { 'ann-card--clickable': ann.pdf_file_url }]"
+                :class="{ 'ann-card--clickable': ann.pdf_file_url }"
                 @click="handleCardClick(ann)"
                 :title="ann.pdf_file_url ? 'Click to download PDF' : ''"
               >
                 <div class="ann-card__accent" :class="`ann-card__accent--${ann.priority || 'normal'}`"></div>
                 <div class="ann-card__body">
                   <div class="ann-card__meta">
+                    <!-- Date only — no pinned badge for unpinned cards -->
                     <span v-if="ann.announcement_date || ann.created_at" class="ann-card__date">
                       {{ formatDate(ann.announcement_date || ann.created_at) }}
-                    </span>
-                    <span class="ann-card__badge" :class="priorityClass(ann.priority)">
-                      {{ priorityLabel(ann.priority) }}
                     </span>
                   </div>
                   <h3 class="ann-card__title">{{ ann.title }}</h3>
@@ -322,19 +320,21 @@ onMounted(fetchAnnouncements)
   color: #a0906e;
 }
 
-/* ── Badge ──────────────────────────────────────────────── */
-.ann-card__badge {
+/* ── Pinned badge ───────────────────────────────────────── */
+.ann-card__pinned-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 0.15rem 0.55rem;
   border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
 }
-.ann-badge--urgent { background: #fee2e2; color: #b91c1c; }
-.ann-badge--high   { background: #ffedd5; color: #c2410c; }
-.ann-badge--normal { background: #dbeafe; color: #1d4ed8; }
-.ann-badge--low    { background: #f1f5f9; color: #475569; }
 
 /* ── Title ──────────────────────────────────────────────── */
 .ann-card__title {
@@ -459,6 +459,7 @@ onMounted(fetchAnnouncements)
   .ann-badge--high    { background: #3a1e10; color: #fb923c; }
   .ann-badge--urgent  { background: #3a1010; color: #f87171; }
   .ann-badge--low     { background: #1e2535; color: #94a3b8; }
+  .ann-card__pinned-badge { background: #1e3058; color: #93bbf5; border-color: #2a4a80; }
   .ann-error          { background: #1a0f0f; border-color: #7f1d1d; }
   .ann-error__title   { color: #f87171; }
   .ann-error__detail  { background: #2a1010; color: #fca5a5; }
